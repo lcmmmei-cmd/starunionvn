@@ -356,7 +356,7 @@
 
             const isOffPlatform = item.Hinh_Thuc_Mau && item.Hinh_Thuc_Mau.trim().toLowerCase() === "ngoài sàn";
             const badge = document.getElementById('modalSampleBadge');
-            badge.innerText = isOffPlatform ? "📦 Mẫu gửi ngoài sàn" : "🛒 Yêu cầu mẫu trên sàn";
+            badge.innerText = isOffPlatform ? "Mẫu gửi ngoài sàn" : "Yêu cầu mẫu trên sàn";
             badge.className = `absolute bottom-3 left-3 px-3 py-1 rounded-full text-xs font-bold shadow-sm z-10 ${isOffPlatform ? 'bg-amber-400 text-slate-900' : 'bg-blue-600 text-white'}`;
 
             // Xử lý nút Link Aff
