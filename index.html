@@ -144,6 +144,7 @@
         let currentModalImages = [];
         let currentModalTitles = [];
         let currentModalPrices = [];
+        let currentModalCommissions = [];
         let currentSlideIndex = 0;
 
         // Dữ liệu mẫu hiển thị khi bạn chưa dán link CSV
@@ -227,10 +228,12 @@
                 const images = parseItems(item.Hinh_Anh, "https://via.placeholder.com/400x400?text=STAR+UNION");
                 const titles = parseItems(item.Ten_San_Pham, "Sản phẩm");
                 const prices = parseItems(item.Gia_Ban, "");
+                const commissions = parseItems(item.Hoa_Hong, "Liên hệ");
 
                 const imgUrl = images[0];
                 const cardTitle = titles[0];
                 const cardPrice = prices[0];
+                const cardCommission = commissions[0];
                 const multiPhotoBadge = images.length > 1 
                     ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/60 text-white text-[10px] font-bold"> ${images.length} mẫu</span>` 
                     : "";
@@ -252,7 +255,7 @@
                         <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
                             <div>
                                 <p class="text-[10px] text-slate-400">Hoa hồng</p>
-                                <p class="text-xs font-extrabold text-pink-600">${item.Hoa_Hong || 'Liên hệ'}</p>
+                                <p class="text-xs font-extrabold text-pink-600">${cardCommission}</p>
                             </div>
                             <span class="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">${cardPrice}</span>
                         </div>
@@ -288,11 +291,13 @@
             // Đổi ảnh tương ứng
             document.getElementById('modalImg').src = currentModalImages[currentSlideIndex];
 
-            // Đổi tên & giá tương ứng với từng ảnh
+            // Đổi tên, giá & hoa hồng tương ứng với từng ảnh
             const activeTitle = currentModalTitles[currentSlideIndex] || currentModalTitles[0];
             const activePrice = currentModalPrices[currentSlideIndex] || currentModalPrices[0];
+            const activeCommission = currentModalCommissions[currentSlideIndex] || currentModalCommissions[0];
             document.getElementById('modalTitle').innerText = activeTitle;
             document.getElementById('modalPrice').innerText = activePrice;
+            document.getElementById('modalCommission').innerText = activeCommission;
 
             const total = currentModalImages.length;
             const counter = document.getElementById('imgCounter');
@@ -345,11 +350,11 @@
             currentModalImages = parseItems(item.Hinh_Anh, "https://via.placeholder.com/400x400?text=STAR+UNION");
             currentModalTitles = parseItems(item.Ten_San_Pham, "Sản phẩm");
             currentModalPrices = parseItems(item.Gia_Ban, "Đang cập nhật");
+            currentModalCommissions = parseItems(item.Hoa_Hong, "Đang cập nhật");
             currentSlideIndex = 0;
 
             document.getElementById('modalBrand').innerText = item.Brand || "Brand";
             document.getElementById('modalCategory').innerText = item.Nganh_Hang || "Sản phẩm";
-            document.getElementById('modalCommission').innerText = item.Hoa_Hong || "Đang cập nhật";
             document.getElementById('modalDesc').innerText = item.Tieu_Chi_Mo_Ta || "Không có mô tả thêm.";
 
             updateSliderUI();
