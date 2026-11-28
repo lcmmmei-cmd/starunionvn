@@ -73,10 +73,18 @@
     <!-- Popup Chi tiết sản phẩm -->
     <div id="productModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-100 animate-fade-in">
-            <div class="relative">
+            <!-- Khu vực ảnh & Slider -->
+            <div id="sliderContainer" class="relative bg-slate-100 select-none overflow-hidden">
                 <img id="modalImg" src="" alt="" class="w-full h-60 object-cover bg-slate-100">
-                <button onclick="closeModal()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70 transition">✕</button>
-                <span id="modalSampleBadge" class="absolute bottom-3 left-3 px-3 py-1 rounded-full text-xs font-bold shadow-sm"></span>
+                <button onclick="closeModal()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70 transition z-10">✕</button>
+                
+                <!-- Bộ đếm & Nút điều hướng khi có nhiều ảnh -->
+                <span id="imgCounter" class="hidden absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/55 text-white text-xs font-bold z-10">1/1</span>
+                <button id="prevImgBtn" onclick="changeSlide(-1)" class="hidden absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/85 hover:bg-white text-slate-800 shadow-md flex items-center justify-center font-bold text-lg transition z-10">‹</button>
+                <button id="nextImgBtn" onclick="changeSlide(1)" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/85 hover:bg-white text-slate-800 shadow-md flex items-center justify-center font-bold text-lg transition z-10">›</button>
+                <div id="sliderDots" class="hidden absolute bottom-3 right-3 flex items-center gap-1.5 bg-black/40 px-2.5 py-1.5 rounded-full z-10"></div>
+
+                <span id="modalSampleBadge" class="absolute bottom-3 left-3 px-3 py-1 rounded-full text-xs font-bold shadow-sm z-10"></span>
             </div>
             
             <div class="p-5">
@@ -133,6 +141,8 @@
         // ===================================================================
 
         let allProducts = [];
+        let currentModalImages = [];
+        let currentSlideIndex = 0;
 
         // Dữ liệu mẫu hiển thị khi bạn chưa dán link CSV
         const demoProducts = [
@@ -200,6 +210,12 @@
             categories.forEach(c => catSelect.innerHTML += `<option value="${c}">${c}</option>`);
         }
 
+        function parseImages(rawImgStr) {
+            if (!rawImgStr) return ["https://via.placeholder.com/400x400?text=STAR+UNION"];
+            const list = rawImgStr.split('\n').map(u => u.trim()).filter(Boolean);
+            return list.length > 0 ? list : ["https://via.placeholder.com/400x400?text=STAR+UNION"];
+        }
+
         function renderProducts(list) {
             const grid = document.getElementById('productGrid');
             const empty = document.getElementById('emptyState');
@@ -217,7 +233,12 @@
                 const badgeClass = isOffPlatform 
                     ? "bg-amber-100 text-amber-800 border border-amber-200" 
                     : "bg-blue-100 text-blue-800 border border-blue-200";
-                const imgUrl = item.Hinh_Anh || "https://via.placeholder.com/400x400?text=STAR+UNION";
+                
+                const images = parseImages(item.Hinh_Anh);
+                const imgUrl = images[0];
+                const multiPhotoBadge = images.length > 1 
+                    ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/60 text-white text-[10px] font-bold">🖼️ ${images.length} ảnh</span>` 
+                    : "";
 
                 return `
                 <div onclick="openModal(${index})" class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs hover:shadow-md hover:-translate-y-0.5 transition cursor-pointer flex flex-col">
@@ -226,6 +247,7 @@
                         <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeClass}">
                             ${item.Hinh_Thuc_Mau || 'Trên sàn'}
                         </span>
+                        ${multiPhotoBadge}
                     </div>
                     <div class="p-3.5 flex-1 flex flex-col justify-between">
                         <div>
@@ -267,9 +289,61 @@
         document.getElementById('categoryFilter').addEventListener('change', filterData);
         document.getElementById('sampleFilter').addEventListener('change', filterData);
 
+        function updateSliderUI() {
+            document.getElementById('modalImg').src = currentModalImages[currentSlideIndex];
+
+            const total = currentModalImages.length;
+            const counter = document.getElementById('imgCounter');
+            const prevBtn = document.getElementById('prevImgBtn');
+            const nextBtn = document.getElementById('nextImgBtn');
+            const dotsContainer = document.getElementById('sliderDots');
+
+            if (total > 1) {
+                counter.innerText = `${currentSlideIndex + 1}/${total}`;
+                counter.classList.remove('hidden');
+                prevBtn.classList.remove('hidden');
+                nextBtn.classList.remove('hidden');
+                dotsContainer.classList.remove('hidden');
+
+                dotsContainer.innerHTML = currentModalImages.map((_, idx) => `
+                    <button onclick="goToSlide(${idx})" class="w-2 h-2 rounded-full transition ${idx === currentSlideIndex ? 'bg-white scale-125' : 'bg-white/45'}"></button>
+                `).join('');
+            } else {
+                counter.classList.add('hidden');
+                prevBtn.classList.add('hidden');
+                nextBtn.classList.add('hidden');
+                dotsContainer.classList.add('hidden');
+            }
+        }
+
+        function changeSlide(step) {
+            const total = currentModalImages.length;
+            if (total <= 1) return;
+            currentSlideIndex = (currentSlideIndex + step + total) % total;
+            updateSliderUI();
+        }
+
+        function goToSlide(idx) {
+            currentSlideIndex = idx;
+            updateSliderUI();
+        }
+
+        let touchStartX = 0;
+        const sliderEl = document.getElementById('sliderContainer');
+        sliderEl.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+        sliderEl.addEventListener('touchend', e => {
+            const touchEndX = e.changedTouches[0].screenX;
+            if (touchStartX - touchEndX > 40) changeSlide(1);
+            if (touchEndX - touchStartX > 40) changeSlide(-1);
+        }, { passive: true });
+
         function openModal(index) {
             const item = window.currentFilteredList[index];
-            document.getElementById('modalImg').src = item.Hinh_Anh || "https://via.placeholder.com/400x400?text=STAR+UNION";
+            
+            currentModalImages = parseImages(item.Hinh_Anh);
+            currentSlideIndex = 0;
+            updateSliderUI();
+
             document.getElementById('modalBrand').innerText = item.Brand || "Brand";
             document.getElementById('modalCategory').innerText = item.Nganh_Hang || "Sản phẩm";
             document.getElementById('modalTitle').innerText = item.Ten_San_Pham;
@@ -280,7 +354,7 @@
             const isOffPlatform = item.Hinh_Thuc_Mau && item.Hinh_Thuc_Mau.trim().toLowerCase() === "ngoài sàn";
             const badge = document.getElementById('modalSampleBadge');
             badge.innerText = isOffPlatform ? "📦 Mẫu gửi ngoài sàn" : "🛒 Yêu cầu mẫu trên sàn";
-            badge.className = `absolute bottom-3 left-3 px-3 py-1 rounded-full text-xs font-bold shadow-sm ${isOffPlatform ? 'bg-amber-400 text-slate-900' : 'bg-blue-600 text-white'}`;
+            badge.className = `absolute bottom-3 left-3 px-3 py-1 rounded-full text-xs font-bold shadow-sm z-10 ${isOffPlatform ? 'bg-amber-400 text-slate-900' : 'bg-blue-600 text-white'}`;
 
             // Xử lý nút Link Aff
             const affBtn = document.getElementById('modalAffBtn');
