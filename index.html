@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STAR UNION — Cổng Kết Nối Affiliate & Booking KOC</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #F8F9FC; }
+        .star-gradient { background: linear-gradient(135deg, #F26A5A 0%, #E0469B 45%, #7B42F6 75%, #4A89F3 100%); }
+        .star-text-gradient {
+            background: linear-gradient(135deg, #F26A5A 0%, #E0469B 45%, #7B42F6 75%, #4A89F3 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .btn-primary { background: linear-gradient(135deg, #7B42F6 0%, #4A89F3 100%); }
+        .btn-primary:hover { opacity: 0.92; }
+        .btn-secondary { background: linear-gradient(135deg, #F26A5A 0%, #E0469B 100%); }
+        .btn-secondary:hover { opacity: 0.92; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl star-gradient flex items-center justify-center text-white font-extrabold text-lg shadow-sm">★</div>
+                <div>
+                    <h1 class="text-xl font-extrabold tracking-tight star-text-gradient">STAR UNION</h1>
+                    <p class="text-xs text-slate-500 font-medium">Affiliate & KOC Campaign Portal</p>
+                </div>
+            </div>
+            <!-- Thanh tìm kiếm -->
+            <div class="relative w-full sm:w-80">
+                <input type="text" id="searchInput" placeholder="Tìm tên sản phẩm, brand..." 
+                    class="w-full pl-9 pr-4 py-2 bg-slate-100 border border-transparent focus:border-purple-500 focus:bg-white rounded-xl text-sm outline-none transition">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            </div>
+        </div>
+    </header>
+
+    <!-- Bộ lọc -->
+    <section class="max-w-6xl mx-auto px-4 pt-5 pb-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+            <select id="brandFilter" class="bg-white border border-slate-200 text-slate-700 text-sm rounded-xl px-3.5 py-2 outline-none focus:border-purple-500 shadow-sm">
+                <option value="">Tất cả Brand</option>
+            </select>
+            <select id="categoryFilter" class="bg-white border border-slate-200 text-slate-700 text-sm rounded-xl px-3.5 py-2 outline-none focus:border-purple-500 shadow-sm">
+                <option value="">Tất cả Ngành hàng</option>
+            </select>
+            <select id="sampleFilter" class="bg-white border border-slate-200 text-slate-700 text-sm rounded-xl px-3.5 py-2 outline-none focus:border-purple-500 shadow-sm">
+                <option value="">Hình thức nhận mẫu</option>
+                <option value="Trên sàn">Mẫu trên sàn</option>
+                <option value="Ngoài sàn">Mẫu ngoài sàn</option>
+            </select>
+            <span id="productCount" class="ml-auto text-xs font-semibold text-slate-500">Đang tải dữ liệu...</span>
+        </div>
+    </section>
+
+    <!-- Lưới sản phẩm -->
+    <main class="max-w-6xl mx-auto px-4 py-4">
+        <div id="productGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <!-- Thẻ sản phẩm sẽ tự động render vào đây -->
+        </div>
+        <div id="emptyState" class="hidden text-center py-16">
+            <p class="text-slate-500 text-sm">Không tìm thấy sản phẩm nào phù hợp với bộ lọc.</p>
+        </div>
+    </main>
+
+    <!-- Popup Chi tiết sản phẩm -->
+    <div id="productModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-100 animate-fade-in">
+            <div class="relative">
+                <img id="modalImg" src="" alt="" class="w-full h-60 object-cover bg-slate-100">
+                <button onclick="closeModal()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70 transition">✕</button>
+                <span id="modalSampleBadge" class="absolute bottom-3 left-3 px-3 py-1 rounded-full text-xs font-bold shadow-sm"></span>
+            </div>
+            
+            <div class="p-5">
+                <div class="flex items-center gap-2 text-xs font-semibold text-purple-600 mb-1">
+                    <span id="modalBrand"></span>
+                    <span>•</span>
+                    <span id="modalCategory" class="text-slate-500"></span>
+                </div>
+                <h2 id="modalTitle" class="text-lg font-bold text-slate-900 leading-snug mb-3"></h2>
+
+                <!-- Giá & Hoa hồng -->
+                <div class="grid grid-cols-2 gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100 mb-4">
+                    <div>
+                        <p class="text-xs text-slate-500">Giá bán tham khảo</p>
+                        <p id="modalPrice" class="text-sm font-bold text-slate-800 mt-0.5"></p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500">Mức hoa hồng</p>
+                        <p id="modalCommission" class="text-sm font-extrabold text-pink-600 mt-0.5"></p>
+                    </div>
+                </div>
+
+                <!-- Mô tả & Tiêu chí -->
+                <div class="mb-4">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Mô tả & Tiêu chí duyệt mẫu</h3>
+                    <div id="modalDesc" class="text-sm text-slate-700 whitespace-pre-line leading-relaxed bg-slate-50/70 p-3.5 rounded-xl border border-slate-100"></div>
+                </div>
+
+                <!-- Lưu ý cho mẫu trên sàn (Chỉ hiện khi là Trên sàn) -->
+                <div id="onPlatformNotice" class="hidden mb-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs leading-relaxed">
+                    <p class="font-bold text-rose-600 mb-1">🚨 Lưu ý quan trọng:</p>
+                    <ul class="list-disc pl-4 space-y-1">
+                        <li>Chỉ đăng ký mẫu khi kênh đáp ứng tiêu chí trên.</li>
+                        <li><strong>Bắt buộc thêm sản phẩm vào Showcase (Giỏ hàng) trước</strong> trên hệ thống thì brand mới duyệt mẫu.</li>
+                    </ul>
+                </div>
+
+                <!-- Các nút hành động -->
+                <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+                    <a id="modalAffBtn" href="#" target="_blank" class="flex-1 btn-primary text-white text-center font-bold text-sm py-3 px-4 rounded-xl shadow-sm transition">
+                        🔗 Lấy Link Aff / Gắn Giỏ
+                    </a>
+                    <a id="modalFormBtn" href="#" target="_blank" class="hidden flex-1 btn-secondary text-white text-center font-bold text-sm py-3 px-4 rounded-xl shadow-sm transition">
+                        📦 Điền Form Nhận Mẫu
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ================= CẤU HÌNH LINK GOOGLE SHEETS CSV =================
+        const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQrJekrbmb6AebtWwKnWsFEUhadjeQqemHtn5lH46UHqbkPMLFY7qQ92ehNuyUzK36QxV3VKXW_eNm8/pub?gid=0&single=true&output=csv"; 
+        // ===================================================================
+
+        let allProducts = [];
+
+        // Dữ liệu mẫu hiển thị khi bạn chưa dán link CSV
+        const demoProducts = [
+            {
+                Trang_Thai: "Đang mở",
+                Ten_San_Pham: "[MẪU TEST] Serum B5 Phục Hồi Cấp Ẩm Chuyên Sâu 30ml",
+                Brand: "Star Beauty",
+                Nganh_Hang: "Mỹ phẩm",
+                Hinh_Anh: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=600&q=80",
+                Gia_Ban: "249.000đ",
+                Hoa_Hong: "15% Mở + 5% Bonus",
+                Hinh_Thuc_Mau: "Trên sàn",
+                Tieu_Chi_Mo_Ta: "- Kênh từ 2.000 follow, tệp khách hàng nữ quan tâm skincare.\n- Trả video trong vòng 7 ngày kể từ khi nhận mẫu.\n- Số lượng mẫu còn lại: 20 suất.",
+                Link_Affiliate: "https://www.tiktok.com",
+                Link_Form_Mau: ""
+            },
+            {
+                Trang_Thai: "Đang mở",
+                Ten_San_Pham: "[MẪU TEST] Set Quà Tặng Nến Thơm Tinh Dầu Thiên Nhiên",
+                Brand: "Aura Home",
+                Nganh_Hang: "Đời sống",
+                Hinh_Anh: "https://images.unsplash.com/photo-1602874801007-bd458bb1b8b6?auto=format&fit=crop&w=600&q=80",
+                Gia_Ban: "185.000đ",
+                Hoa_Hong: "20% Toàn sàn",
+                Hinh_Thuc_Mau: "Ngoài sàn",
+                Tieu_Chi_Mo_Ta: "- Kênh review decor, lifestyle từ 1.500 follow.\n- Mẫu gửi trực tiếp từ kho của Brand, vui lòng điền đúng địa chỉ nhận hàng trong form.",
+                Link_Affiliate: "https://www.tiktok.com",
+                Link_Form_Mau: "https://forms.google.com"
+            }
+        ];
+
+        function init() {
+            if (!SHEET_CSV_URL || SHEET_CSV_URL === "DAN_LINK_CSV_CUA_BAN_VAO_DAY") {
+                allProducts = demoProducts;
+                setupFilters();
+                renderProducts(allProducts);
+                return;
+            }
+
+            Papa.parse(SHEET_CSV_URL, {
+                download: true,
+                header: true,
+                skipEmptyLines: true,
+                complete: function(results) {
+                    allProducts = results.data.filter(item => 
+                        item.Trang_Thai && item.Trang_Thai.trim().toLowerCase() === "đang mở"
+                    );
+                    setupFilters();
+                    renderProducts(allProducts);
+                },
+                error: function() {
+                    document.getElementById('productCount').innerText = "Lỗi tải dữ liệu từ Google Sheets!";
+                }
+            });
+        }
+
+        function setupFilters() {
+            const brands = [...new Set(allProducts.map(p => p.Brand).filter(Boolean))];
+            const categories = [...new Set(allProducts.map(p => p.Nganh_Hang).filter(Boolean))];
+
+            const brandSelect = document.getElementById('brandFilter');
+            brands.forEach(b => brandSelect.innerHTML += `<option value="${b}">${b}</option>`);
+
+            const catSelect = document.getElementById('categoryFilter');
+            categories.forEach(c => catSelect.innerHTML += `<option value="${c}">${c}</option>`);
+        }
+
+        function renderProducts(list) {
+            const grid = document.getElementById('productGrid');
+            const empty = document.getElementById('emptyState');
+            document.getElementById('productCount').innerText = `Hiển thị ${list.length} sản phẩm`;
+
+            if (list.length === 0) {
+                grid.innerHTML = "";
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            grid.innerHTML = list.map((item, index) => {
+                const isOffPlatform = item.Hinh_Thuc_Mau && item.Hinh_Thuc_Mau.trim().toLowerCase() === "ngoài sàn";
+                const badgeClass = isOffPlatform 
+                    ? "bg-amber-100 text-amber-800 border border-amber-200" 
+                    : "bg-blue-100 text-blue-800 border border-blue-200";
+                const imgUrl = item.Hinh_Anh || "https://via.placeholder.com/400x400?text=STAR+UNION";
+
+                return `
+                <div onclick="openModal(${index})" class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs hover:shadow-md hover:-translate-y-0.5 transition cursor-pointer flex flex-col">
+                    <div class="relative aspect-square bg-slate-100">
+                        <img src="${imgUrl}" alt="${item.Ten_San_Pham}" class="w-full h-full object-cover">
+                        <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeClass}">
+                            ${item.Hinh_Thuc_Mau || 'Trên sàn'}
+                        </span>
+                    </div>
+                    <div class="p-3.5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <p class="text-[11px] font-bold text-purple-600 uppercase tracking-wide">${item.Brand || 'Brand'}</p>
+                            <h3 class="text-sm font-bold text-slate-800 line-clamp-2 mt-0.5 leading-snug">${item.Ten_San_Pham}</h3>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
+                            <div>
+                                <p class="text-[10px] text-slate-400">Hoa hồng</p>
+                                <p class="text-xs font-extrabold text-pink-600">${item.Hoa_Hong || 'Liên hệ'}</p>
+                            </div>
+                            <span class="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">${item.Gia_Ban || ''}</span>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+
+            window.currentFilteredList = list;
+        }
+
+        function filterData() {
+            const keyword = document.getElementById('searchInput').value.toLowerCase();
+            const brand = document.getElementById('brandFilter').value;
+            const category = document.getElementById('categoryFilter').value;
+            const sample = document.getElementById('sampleFilter').value;
+
+            const filtered = allProducts.filter(p => {
+                const matchKeyword = (p.Ten_San_Pham || "").toLowerCase().includes(keyword) || (p.Brand || "").toLowerCase().includes(keyword);
+                const matchBrand = !brand || p.Brand === brand;
+                const matchCat = !category || p.Nganh_Hang === category;
+                const matchSample = !sample || (p.Hinh_Thuc_Mau || "").trim().toLowerCase() === sample.toLowerCase();
+                return matchKeyword && matchBrand && matchCat && matchSample;
+            });
+            renderProducts(filtered);
+        }
+
+        document.getElementById('searchInput').addEventListener('input', filterData);
+        document.getElementById('brandFilter').addEventListener('change', filterData);
+        document.getElementById('categoryFilter').addEventListener('change', filterData);
+        document.getElementById('sampleFilter').addEventListener('change', filterData);
+
+        function openModal(index) {
+            const item = window.currentFilteredList[index];
+            document.getElementById('modalImg').src = item.Hinh_Anh || "https://via.placeholder.com/400x400?text=STAR+UNION";
+            document.getElementById('modalBrand').innerText = item.Brand || "Brand";
+            document.getElementById('modalCategory').innerText = item.Nganh_Hang || "Sản phẩm";
+            document.getElementById('modalTitle').innerText = item.Ten_San_Pham;
+            document.getElementById('modalPrice').innerText = item.Gia_Ban || "Đang cập nhật";
+            document.getElementById('modalCommission').innerText = item.Hoa_Hong || "Đang cập nhật";
+            document.getElementById('modalDesc').innerText = item.Tieu_Chi_Mo_Ta || "Không có mô tả thêm.";
+
+            const isOffPlatform = item.Hinh_Thuc_Mau && item.Hinh_Thuc_Mau.trim().toLowerCase() === "ngoài sàn";
+            const badge = document.getElementById('modalSampleBadge');
+            badge.innerText = isOffPlatform ? "📦 Mẫu gửi ngoài sàn" : "🛒 Yêu cầu mẫu trên sàn";
+            badge.className = `absolute bottom-3 left-3 px-3 py-1 rounded-full text-xs font-bold shadow-sm ${isOffPlatform ? 'bg-amber-400 text-slate-900' : 'bg-blue-600 text-white'}`;
+
+            // Xử lý nút Link Aff
+            const affBtn = document.getElementById('modalAffBtn');
+            affBtn.href = item.Link_Affiliate || "#";
+
+            // Xử lý điều kiện nút Form mẫu ngoài sàn & Khung lưu ý trên sàn
+            const formBtn = document.getElementById('modalFormBtn');
+            const noticeBox = document.getElementById('onPlatformNotice');
+
+            if (item.Link_Form_Mau && item.Link_Form_Mau.trim() !== "") {
+                formBtn.href = item.Link_Form_Mau.trim();
+                formBtn.classList.remove('hidden');
+                noticeBox.classList.add('hidden');
+            } else {
+                formBtn.classList.add('hidden');
+                noticeBox.classList.remove('hidden');
+            }
+
+            const modal = document.getElementById('productModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('productModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Đóng modal khi bấm ra vùng tối bên ngoài
+        document.getElementById('productModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        init();
+    </script>
+</body>
+</html>
