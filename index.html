@@ -142,6 +142,8 @@
 
         let allProducts = [];
         let currentModalImages = [];
+        let currentModalTitles = [];
+        let currentModalPrices = [];
         let currentSlideIndex = 0;
 
         // Dữ liệu mẫu hiển thị khi bạn chưa dán link CSV
@@ -158,19 +160,6 @@
                 Tieu_Chi_Mo_Ta: "- Kênh từ 2.000 follow, tệp khách hàng nữ quan tâm skincare.\n- Trả video trong vòng 7 ngày kể từ khi nhận mẫu.\n- Số lượng mẫu còn lại: 20 suất.",
                 Link_Affiliate: "https://www.tiktok.com",
                 Link_Form_Mau: ""
-            },
-            {
-                Trang_Thai: "Đang mở",
-                Ten_San_Pham: "[MẪU TEST] Set Quà Tặng Nến Thơm Tinh Dầu Thiên Nhiên",
-                Brand: "Aura Home",
-                Nganh_Hang: "Đời sống",
-                Hinh_Anh: "https://images.unsplash.com/photo-1602874801007-bd458bb1b8b6?auto=format&fit=crop&w=600&q=80",
-                Gia_Ban: "185.000đ",
-                Hoa_Hong: "20% Toàn sàn",
-                Hinh_Thuc_Mau: "Ngoài sàn",
-                Tieu_Chi_Mo_Ta: "- Kênh review decor, lifestyle từ 1.500 follow.\n- Mẫu gửi trực tiếp từ kho của Brand, vui lòng điền đúng địa chỉ nhận hàng trong form.",
-                Link_Affiliate: "https://www.tiktok.com",
-                Link_Form_Mau: "https://forms.google.com"
             }
         ];
 
@@ -210,10 +199,10 @@
             categories.forEach(c => catSelect.innerHTML += `<option value="${c}">${c}</option>`);
         }
 
-        function parseImages(rawImgStr) {
-            if (!rawImgStr) return ["https://via.placeholder.com/400x400?text=STAR+UNION"];
-            const list = rawImgStr.split('\n').map(u => u.trim()).filter(Boolean);
-            return list.length > 0 ? list : ["https://via.placeholder.com/400x400?text=STAR+UNION"];
+        function parseLines(rawStr, fallback) {
+            if (!rawStr) return [fallback];
+            const list = rawStr.split('\n').map(u => u.trim()).filter(Boolean);
+            return list.length > 0 ? list : [fallback];
         }
 
         function renderProducts(list) {
@@ -234,16 +223,21 @@
                     ? "bg-amber-100 text-amber-800 border border-amber-200" 
                     : "bg-blue-100 text-blue-800 border border-blue-200";
                 
-                const images = parseImages(item.Hinh_Anh);
+                const images = parseLines(item.Hinh_Anh, "https://via.placeholder.com/400x400?text=STAR+UNION");
+                const titles = parseLines(item.Ten_San_Pham, "Sản phẩm");
+                const prices = parseLines(item.Gia_Ban, "");
+
                 const imgUrl = images[0];
+                const cardTitle = titles[0];
+                const cardPrice = prices[0];
                 const multiPhotoBadge = images.length > 1 
-                    ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/60 text-white text-[10px] font-bold">🖼️ ${images.length} ảnh</span>` 
+                    ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/60 text-white text-[10px] font-bold">🖼️ ${images.length} mẫu</span>` 
                     : "";
 
                 return `
                 <div onclick="openModal(${index})" class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs hover:shadow-md hover:-translate-y-0.5 transition cursor-pointer flex flex-col">
                     <div class="relative aspect-square bg-slate-100">
-                        <img src="${imgUrl}" alt="${item.Ten_San_Pham}" class="w-full h-full object-cover">
+                        <img src="${imgUrl}" alt="${cardTitle}" class="w-full h-full object-cover">
                         <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeClass}">
                             ${item.Hinh_Thuc_Mau || 'Trên sàn'}
                         </span>
@@ -252,14 +246,14 @@
                     <div class="p-3.5 flex-1 flex flex-col justify-between">
                         <div>
                             <p class="text-[11px] font-bold text-purple-600 uppercase tracking-wide">${item.Brand || 'Brand'}</p>
-                            <h3 class="text-sm font-bold text-slate-800 line-clamp-2 mt-0.5 leading-snug">${item.Ten_San_Pham}</h3>
+                            <h3 class="text-sm font-bold text-slate-800 line-clamp-2 mt-0.5 leading-snug">${cardTitle}</h3>
                         </div>
                         <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
                             <div>
                                 <p class="text-[10px] text-slate-400">Hoa hồng</p>
                                 <p class="text-xs font-extrabold text-pink-600">${item.Hoa_Hong || 'Liên hệ'}</p>
                             </div>
-                            <span class="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">${item.Gia_Ban || ''}</span>
+                            <span class="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">${cardPrice}</span>
                         </div>
                     </div>
                 </div>`;
@@ -290,7 +284,14 @@
         document.getElementById('sampleFilter').addEventListener('change', filterData);
 
         function updateSliderUI() {
+            // Đổi ảnh tương ứng
             document.getElementById('modalImg').src = currentModalImages[currentSlideIndex];
+
+            // Đổi tên & giá tương ứng (nếu có nhập nhiều dòng, ngược lại giữ dòng đầu tiên)
+            const activeTitle = currentModalTitles[currentSlideIndex] || currentModalTitles[0];
+            const activePrice = currentModalPrices[currentSlideIndex] || currentModalPrices[0];
+            document.getElementById('modalTitle').innerText = activeTitle;
+            document.getElementById('modalPrice').innerText = activePrice;
 
             const total = currentModalImages.length;
             const counter = document.getElementById('imgCounter');
@@ -340,16 +341,17 @@
         function openModal(index) {
             const item = window.currentFilteredList[index];
             
-            currentModalImages = parseImages(item.Hinh_Anh);
+            currentModalImages = parseLines(item.Hinh_Anh, "https://via.placeholder.com/400x400?text=STAR+UNION");
+            currentModalTitles = parseLines(item.Ten_San_Pham, "Sản phẩm");
+            currentModalPrices = parseLines(item.Gia_Ban, "Đang cập nhật");
             currentSlideIndex = 0;
-            updateSliderUI();
 
             document.getElementById('modalBrand').innerText = item.Brand || "Brand";
             document.getElementById('modalCategory').innerText = item.Nganh_Hang || "Sản phẩm";
-            document.getElementById('modalTitle').innerText = item.Ten_San_Pham;
-            document.getElementById('modalPrice').innerText = item.Gia_Ban || "Đang cập nhật";
             document.getElementById('modalCommission').innerText = item.Hoa_Hong || "Đang cập nhật";
             document.getElementById('modalDesc').innerText = item.Tieu_Chi_Mo_Ta || "Không có mô tả thêm.";
+
+            updateSliderUI();
 
             const isOffPlatform = item.Hinh_Thuc_Mau && item.Hinh_Thuc_Mau.trim().toLowerCase() === "ngoài sàn";
             const badge = document.getElementById('modalSampleBadge');
