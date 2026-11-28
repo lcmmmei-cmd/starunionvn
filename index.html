@@ -282,23 +282,23 @@
 
         function renderZaloGroups(groups) {
             const grid = document.getElementById('zaloGroupGrid');
-            grid.innerHTML = groups.map(g => {
-                const tagHtml = g.Nganh_Hang && g.Nganh_Hang.trim() !== ""
-                    ? `<span class="inline-block px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-700 text-xs font-bold mb-2">${g.Nganh_Hang.trim()}</span>`
-                    : "";
-                return `
-                <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:shadow-md hover:border-purple-300 transition flex items-center justify-between gap-4">
-                    <div>
-                        ${tagHtml}
-                        <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug">${g.Ten_Nhom.trim()}</h3>
-                        <p class="text-xs text-slate-400 mt-1 truncate max-w-[240px] sm:max-w-xs">${g.Link_Zalo.trim()}</p>
-                    </div>
-                    <a href="${g.Link_Zalo.trim()}" target="_blank" 
-                       class="btn-primary text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs shrink-0 transition">
-                        Tham gia nhóm
-                    </a>
-                </div>`;
-            }).join('');
+         grid.innerHTML = groups.map(g => {
+             const tagHtml = g.Nganh_Hang && g.Nganh_Hang.trim() !== ""
+                 ? `<span class="inline-block px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-700 text-xs font-bold mb-2">${g.Nganh_Hang.trim()}</span>`
+                 : "";
+             return `
+             <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-xs hover:shadow-md hover:border-purple-300 transition flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
+                 <div class="min-w-0 flex-1">
+                     ${tagHtml}
+                     <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug break-words">${g.Ten_Nhom.trim()}</h3>
+                     <p class="text-xs text-slate-400 mt-1 truncate">${g.Link_Zalo.trim()}</p>
+                 </div>
+                 <a href="${g.Link_Zalo.trim()}" target="_blank" 
+                    class="btn-primary text-white text-center text-xs font-bold w-full sm:w-auto px-4 py-2.5 rounded-xl shadow-xs shrink-0 transition">
+                     Tham gia nhóm
+                 </a>
+             </div>`;
+         }).join('');
         }
 
         function setupFilters() {
