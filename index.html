@@ -268,7 +268,7 @@
         function setupZaloFilters() {
             const cats = [...new Set(allZaloGroups.map(g => g.Nganh_Hang).filter(Boolean))];
             const select = document.getElementById('zaloCategoryFilter');
-            select.innerHTML = `<option value="">Tất cả ngành hàng (${allZaloGroups.length})</option>`;
+            select.innerHTML = `<option value="">Tất cả nhóm (${allZaloGroups.length})</option>`;
             cats.forEach(c => select.innerHTML += `<option value="${c}">${c}</option>`);
         }
 
