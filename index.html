@@ -41,19 +41,18 @@
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                 <!-- Các thẻ Tab chính -->
                 <nav class="grid grid-cols-3 sm:flex bg-slate-100 p-1 rounded-xl gap-1">
-                 <button id="tabBtnCampaigns" onclick="switchTab('campaigns')" 
-                     class="flex items-center justify-center text-center px-2 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold bg-white text-purple-700 shadow-xs transition leading-tight">
-                     Chiến dịch mẫu
-                 </button>
-                 <button id="tabBtnZalo" onclick="switchTab('zalo')" 
-                     class="flex items-center justify-center text-center px-2 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-slate-600 hover:text-slate-900 transition leading-tight">
-                     Nhóm Zalo KOC
-                 </button>
-                 <a href="https://forms.gle/ccTpBp3GnvVXBBWL7" target="_blank" 
-                     class="flex items-center justify-center text-center px-2 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-pink-600 hover:bg-white/80 transition leading-tight">
-                     Trả Video & Ads Code ↗
-                 </a>
-             </nav>
+                    <button id="tabBtnCampaigns" onclick="switchTab('campaigns')" 
+                        class="flex items-center justify-center text-center px-2 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold bg-white text-purple-700 shadow-xs transition leading-tight">
+                        Chiến dịch mẫu
+                    </button>
+                    <button id="tabBtnZalo" onclick="switchTab('zalo')" 
+                        class="flex items-center justify-center text-center px-2 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-slate-600 hover:text-slate-900 transition leading-tight">
+                        Nhóm Zalo KOC
+                    </button>
+                    <a href="https://forms.gle/ccTpBp3GnvVXBBWL7" target="_blank" 
+                        class="flex items-center justify-center text-center px-2 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-pink-600 hover:bg-white/80 transition leading-tight">
+                        Trả Video & Ads Code ↗
+                    </a>
                 </nav>
 
                 <!-- Thanh tìm kiếm (Chỉ hiện ở tab Chiến dịch) -->
@@ -188,6 +187,7 @@
         let currentModalTitles = [];
         let currentModalPrices = [];
         let currentModalCommissions = [];
+        let currentModalDescs = [];
         let currentSlideIndex = 0;
 
         // Dữ liệu mặc định (hiển thị sẵn nhóm Beauty của bạn trong lúc chờ dán link CSV tab Nhom_Zalo)
@@ -207,20 +207,23 @@
             const btnCampaigns = document.getElementById('tabBtnCampaigns');
             const btnZalo = document.getElementById('tabBtnZalo');
 
+            const activeClass = "flex items-center justify-center text-center px-2 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold bg-white text-purple-700 shadow-xs transition leading-tight";
+            const inactiveClass = "flex items-center justify-center text-center px-2 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-slate-600 hover:text-slate-900 transition leading-tight";
+
             if (tabName === 'zalo') {
                 campaignsView.classList.add('hidden');
                 zaloView.classList.remove('hidden');
                 searchWrapper.classList.add('hidden');
 
-                btnZalo.className = "flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-purple-700 shadow-xs transition";
-                btnCampaigns.className = "flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+                btnZalo.className = activeClass;
+                btnCampaigns.className = inactiveClass;
             } else {
                 zaloView.classList.add('hidden');
                 campaignsView.classList.remove('hidden');
                 searchWrapper.classList.remove('hidden');
 
-                btnCampaigns.className = "flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-purple-700 shadow-xs transition";
-                btnZalo.className = "flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+                btnCampaigns.className = activeClass;
+                btnZalo.className = inactiveClass;
             }
         }
 
@@ -287,23 +290,23 @@
 
         function renderZaloGroups(groups) {
             const grid = document.getElementById('zaloGroupGrid');
-         grid.innerHTML = groups.map(g => {
-             const tagHtml = g.Nganh_Hang && g.Nganh_Hang.trim() !== ""
-                 ? `<span class="inline-block px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-700 text-xs font-bold mb-2">${g.Nganh_Hang.trim()}</span>`
-                 : "";
-             return `
-             <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-xs hover:shadow-md hover:border-purple-300 transition flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
-                 <div class="min-w-0 flex-1">
-                     ${tagHtml}
-                     <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug break-words">${g.Ten_Nhom.trim()}</h3>
-                     <p class="text-xs text-slate-400 mt-1 truncate">${g.Link_Zalo.trim()}</p>
-                 </div>
-                 <a href="${g.Link_Zalo.trim()}" target="_blank" 
-                    class="btn-primary text-white text-center text-xs font-bold w-full sm:w-auto px-4 py-2.5 rounded-xl shadow-xs shrink-0 transition">
-                     Tham gia nhóm
-                 </a>
-             </div>`;
-         }).join('');
+            grid.innerHTML = groups.map(g => {
+                const tagHtml = g.Nganh_Hang && g.Nganh_Hang.trim() !== ""
+                    ? `<span class="inline-block px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-700 text-xs font-bold mb-2">${g.Nganh_Hang.trim()}</span>`
+                    : "";
+                return `
+                <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-xs hover:shadow-md hover:border-purple-300 transition flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
+                    <div class="min-w-0 flex-1">
+                        ${tagHtml}
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug break-words">${g.Ten_Nhom.trim()}</h3>
+                        <p class="text-xs text-slate-400 mt-1 truncate">${g.Link_Zalo.trim()}</p>
+                    </div>
+                    <a href="${g.Link_Zalo.trim()}" target="_blank" 
+                       class="btn-primary text-white text-center text-xs font-bold w-full sm:w-auto px-4 py-2.5 rounded-xl shadow-xs shrink-0 transition">
+                        Tham gia nhóm
+                    </a>
+                </div>`;
+            }).join('');
         }
 
         function setupFilters() {
@@ -317,9 +320,17 @@
             categories.forEach(c => catSelect.innerHTML += `<option value="${c}">${c}</option>`);
         }
 
+        // Tách theo cả dấu gạch đứng (|) và dấu xuống dòng (\r\n hoặc \n)
         function parseItems(rawStr, fallback) {
             if (!rawStr) return [fallback];
             const list = rawStr.split(/\r?\n|\|/).map(u => u.trim()).filter(Boolean);
+            return list.length > 0 ? list : [fallback];
+        }
+
+        // Chỉ tách theo dấu gạch đứng (|) cho phần Tiêu chí để giữ nguyên định dạng xuống dòng bên trong từng tiêu chí
+        function parseDescriptions(rawStr, fallback) {
+            if (!rawStr) return [fallback];
+            const list = rawStr.split(/\|/).map(u => u.trim()).filter(Boolean);
             return list.length > 0 ? list : [fallback];
         }
 
@@ -404,6 +415,7 @@
             document.getElementById('modalTitle').innerText = currentModalTitles[currentSlideIndex] || currentModalTitles[0];
             document.getElementById('modalPrice').innerText = currentModalPrices[currentSlideIndex] || currentModalPrices[0];
             document.getElementById('modalCommission').innerText = currentModalCommissions[currentSlideIndex] || currentModalCommissions[0];
+            document.getElementById('modalDesc').innerText = currentModalDescs[currentSlideIndex] || currentModalDescs[0];
 
             const total = currentModalImages.length;
             const counter = document.getElementById('imgCounter');
@@ -457,11 +469,11 @@
             currentModalTitles = parseItems(item.Ten_San_Pham, "Sản phẩm");
             currentModalPrices = parseItems(item.Gia_Ban, "Đang cập nhật");
             currentModalCommissions = parseItems(item.Hoa_Hong, "Đang cập nhật");
+            currentModalDescs = parseDescriptions(item.Tieu_Chi_Mo_Ta, "Không có mô tả thêm.");
             currentSlideIndex = 0;
 
             document.getElementById('modalBrand').innerText = item.Brand || "Brand";
             document.getElementById('modalCategory').innerText = item.Nganh_Hang || "Sản phẩm";
-            document.getElementById('modalDesc').innerText = item.Tieu_Chi_Mo_Ta || "Không có mô tả thêm.";
 
             updateSliderUI();
 
