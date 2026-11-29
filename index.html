@@ -40,17 +40,17 @@
             <!-- Thanh chuyển Tab + Tìm kiếm -->
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                 <!-- Các thẻ Tab chính -->
-                <nav class="flex bg-slate-100 p-1 rounded-xl">
-                    <button id="tabBtnCampaigns" onclick="switchTab('campaigns')" 
-                        class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-purple-700 shadow-xs transition">
-                        Chiến dịch mẫu
-                    </button>
-                    <button id="tabBtnZalo" onclick="switchTab('zalo')" 
-                        class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
-                        Nhóm Zalo KOC
-                    </button>
-                    <a href="https://forms.gle/ccTpBp3GnvVXBBWL7" target="_blank" 
-                     class="w-full sm:w-auto text-center px-3.5 py-1.5 rounded-lg text-xs font-bold text-pink-600 hover:bg-white/80 transition whitespace-nowrap">
+                <nav class="grid grid-cols-3 sm:flex bg-slate-100 p-1 rounded-xl gap-1">
+                 <button id="tabBtnCampaigns" onclick="switchTab('campaigns')" 
+                     class="flex items-center justify-center text-center px-2 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold bg-white text-purple-700 shadow-xs transition leading-tight">
+                     Chiến dịch mẫu
+                 </button>
+                 <button id="tabBtnZalo" onclick="switchTab('zalo')" 
+                     class="flex items-center justify-center text-center px-2 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-slate-600 hover:text-slate-900 transition leading-tight">
+                     Nhóm Zalo KOC
+                 </button>
+                 <a href="https://forms.gle/ccTpBp3GnvVXBBWL7" target="_blank" 
+                     class="flex items-center justify-center text-center px-2 sm:px-3.5 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold text-pink-600 hover:bg-white/80 transition leading-tight">
                      Trả Video & Ads Code ↗
                  </a>
              </nav>
