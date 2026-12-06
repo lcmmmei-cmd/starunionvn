@@ -110,9 +110,7 @@
             </div>
 
             <!-- Lưới thẻ các nhóm Zalo -->
-            <div id="zaloGroupGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- Các thẻ nhóm Zalo sẽ tự động render vào đây -->
-            </div>
+            <div id="zaloGroupGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </section>
     </div>
 
@@ -184,13 +182,16 @@
         let allProducts = [];
         let allZaloGroups = [];
         let currentModalImages = [];
+        let currentModalBrands = [];
         let currentModalTitles = [];
         let currentModalPrices = [];
         let currentModalCommissions = [];
         let currentModalDescs = [];
+        // [GHI CHÚ MỞ RỘNG SAU NÀY - ĐỒNG BỘ LINK AFF]:
+        // Khi nào muốn mỗi ảnh/mỗi shop nhảy 1 Link_Affiliate riêng, bỏ dấu "//" ở dòng dưới đây:
+        // let currentModalAffLinks = [];
         let currentSlideIndex = 0;
 
-        // Dữ liệu mặc định (hiển thị sẵn nhóm Beauty của bạn trong lúc chờ dán link CSV tab Nhom_Zalo)
         const defaultZaloGroups = [
             {
                 Ten_Nhom: "Star Union MCN & TikTok - Chăm Sóc Sắc Đẹp & Cá Nhân",
@@ -199,7 +200,6 @@
             }
         ];
 
-        // Chuyển đổi qua lại giữa 2 Tab
         function switchTab(tabName) {
             const campaignsView = document.getElementById('campaignsView');
             const zaloView = document.getElementById('zaloView');
@@ -309,29 +309,33 @@
             }).join('');
         }
 
+        // Tách theo XUỐNG DÒNG (\n) hoặc DẤU HAI GẠCH ĐỨNG (||) — An toàn tuyệt đối nếu tên SP chứa dấu | đơn
+        function parseItems(rawStr, fallback) {
+            if (!rawStr) return [fallback];
+            const list = rawStr.split(/\r?\n|\|\|/).map(u => u.trim()).filter(Boolean);
+            return list.length > 0 ? list : [fallback];
+        }
+
+        // Riêng phần Tiêu chí chỉ tách theo dấu HAI GẠCH ĐỨNG (||) để giữ nguyên các lần xuống dòng bên trong từng tiêu chí
+        function parseDescriptions(rawStr, fallback) {
+            if (!rawStr) return [fallback];
+            const list = rawStr.split(/\|\|/).map(u => u.trim()).filter(Boolean);
+            return list.length > 0 ? list : [fallback];
+        }
+
         function setupFilters() {
-            const brands = [...new Set(allProducts.map(p => p.Brand).filter(Boolean))];
+            // Quét toàn bộ danh sách Brand (kể cả khi 1 ô có nhiều shop xuống dòng)
+            const allBrandTokens = allProducts.flatMap(p => parseItems(p.Brand, "")).filter(Boolean);
+            const brands = [...new Set(allBrandTokens)];
             const categories = [...new Set(allProducts.map(p => p.Nganh_Hang).filter(Boolean))];
 
             const brandSelect = document.getElementById('brandFilter');
+            brandSelect.innerHTML = `<option value="">Tất cả Brand</option>`;
             brands.forEach(b => brandSelect.innerHTML += `<option value="${b}">${b}</option>`);
 
             const catSelect = document.getElementById('categoryFilter');
+            catSelect.innerHTML = `<option value="">Tất cả Ngành hàng</option>`;
             categories.forEach(c => catSelect.innerHTML += `<option value="${c}">${c}</option>`);
-        }
-
-        // Tách theo cả dấu gạch đứng (|) và dấu xuống dòng (\r\n hoặc \n)
-        function parseItems(rawStr, fallback) {
-            if (!rawStr) return [fallback];
-            const list = rawStr.split(/\r?\n|\|/).map(u => u.trim()).filter(Boolean);
-            return list.length > 0 ? list : [fallback];
-        }
-
-        // Chỉ tách theo dấu gạch đứng (|) cho phần Tiêu chí để giữ nguyên định dạng xuống dòng bên trong từng tiêu chí
-        function parseDescriptions(rawStr, fallback) {
-            if (!rawStr) return [fallback];
-            const list = rawStr.split(/\|/).map(u => u.trim()).filter(Boolean);
-            return list.length > 0 ? list : [fallback];
         }
 
         function renderProducts(list) {
@@ -353,12 +357,18 @@
                     : "bg-blue-100 text-blue-800 border border-blue-200";
                 
                 const images = parseItems(item.Hinh_Anh, "https://via.placeholder.com/400x400?text=STAR+UNION");
+                const brands = parseItems(item.Brand, "Brand");
+                const uniqueBrands = [...new Set(brands)];
                 const titles = parseItems(item.Ten_San_Pham, "Sản phẩm");
                 const prices = parseItems(item.Gia_Ban, "");
                 const commissions = parseItems(item.Hoa_Hong, "Liên hệ");
 
                 const multiPhotoBadge = images.length > 1 
                     ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/60 text-white text-[10px] font-bold">${images.length} mẫu</span>` 
+                    : "";
+
+                const extraShopLabel = uniqueBrands.length > 1 
+                    ? ` <span class="text-[10px] font-semibold text-slate-400 normal-case">+${uniqueBrands.length - 1} shop</span>` 
                     : "";
 
                 return `
@@ -372,7 +382,7 @@
                     </div>
                     <div class="p-3.5 flex-1 flex flex-col justify-between">
                         <div>
-                            <p class="text-[11px] font-bold text-purple-600 uppercase tracking-wide">${item.Brand || 'Brand'}</p>
+                            <p class="text-[11px] font-bold text-purple-600 uppercase tracking-wide truncate">${uniqueBrands[0]}${extraShopLabel}</p>
                             <h3 class="text-sm font-bold text-slate-800 line-clamp-2 mt-0.5 leading-snug">${titles[0]}</h3>
                         </div>
                         <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-1.5">
@@ -396,8 +406,9 @@
             const sample = document.getElementById('sampleFilter').value;
 
             const filtered = allProducts.filter(p => {
+                const itemBrands = parseItems(p.Brand, "");
                 const matchKeyword = (p.Ten_San_Pham || "").toLowerCase().includes(keyword) || (p.Brand || "").toLowerCase().includes(keyword);
-                const matchBrand = !brand || p.Brand === brand;
+                const matchBrand = !brand || itemBrands.includes(brand);
                 const matchCat = !category || p.Nganh_Hang === category;
                 const matchSample = !sample || (p.Hinh_Thuc_Mau || "").trim().toLowerCase() === sample.toLowerCase();
                 return matchKeyword && matchBrand && matchCat && matchSample;
@@ -412,10 +423,15 @@
 
         function updateSliderUI() {
             document.getElementById('modalImg').src = currentModalImages[currentSlideIndex];
+            document.getElementById('modalBrand').innerText = currentModalBrands[currentSlideIndex] || currentModalBrands[0];
             document.getElementById('modalTitle').innerText = currentModalTitles[currentSlideIndex] || currentModalTitles[0];
             document.getElementById('modalPrice').innerText = currentModalPrices[currentSlideIndex] || currentModalPrices[0];
             document.getElementById('modalCommission').innerText = currentModalCommissions[currentSlideIndex] || currentModalCommissions[0];
             document.getElementById('modalDesc').innerText = currentModalDescs[currentSlideIndex] || currentModalDescs[0];
+
+            // [GHI CHÚ MỞ RỘNG SAU NÀY - ĐỒNG BỘ LINK AFF]:
+            // Bỏ dấu "//" ở dòng dưới đây để nút "Lấy Link Aff / Gắn Giỏ" đổi link theo từng ảnh:
+            // document.getElementById('modalAffBtn').href = currentModalAffLinks[currentSlideIndex] || currentModalAffLinks[0];
 
             const total = currentModalImages.length;
             const counter = document.getElementById('imgCounter');
@@ -466,13 +482,16 @@
             const item = window.currentFilteredList[index];
             
             currentModalImages = parseItems(item.Hinh_Anh, "https://via.placeholder.com/400x400?text=STAR+UNION");
+            currentModalBrands = parseItems(item.Brand, "Brand");
             currentModalTitles = parseItems(item.Ten_San_Pham, "Sản phẩm");
             currentModalPrices = parseItems(item.Gia_Ban, "Đang cập nhật");
             currentModalCommissions = parseItems(item.Hoa_Hong, "Đang cập nhật");
             currentModalDescs = parseDescriptions(item.Tieu_Chi_Mo_Ta, "Không có mô tả thêm.");
+            // [GHI CHÚ MỞ RỘNG SAU NÀY - ĐỒNG BỘ LINK AFF]:
+            // Bỏ dấu "//" ở dòng dưới đây (và khóa dòng document.getElementById('modalAffBtn').href = item.Link_Affiliate || "#"; bên dưới):
+            // currentModalAffLinks = parseItems(item.Link_Affiliate, "#");
             currentSlideIndex = 0;
 
-            document.getElementById('modalBrand').innerText = item.Brand || "Brand";
             document.getElementById('modalCategory').innerText = item.Nganh_Hang || "Sản phẩm";
 
             updateSliderUI();
